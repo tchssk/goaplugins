@@ -145,3 +145,43 @@ var ServiceWithCollectionDSL = func() {
 		})
 	})
 }
+
+var (
+	APIMetaUnsetDSL = apiMetaDSL(func() {})
+	APIMetaFalseDSL = apiMetaDSL(func() {
+		Meta("attributegetter:generate", "false")
+	})
+	APIMetaTrueDSL = apiMetaDSL(func() {
+		Meta("attributegetter:generate", "true")
+	})
+)
+
+func apiMetaDSL(apiDSL func()) func() {
+	return func() {
+		var attributes = func() {
+			Attribute("meta-unset", String)
+			Attribute("meta-false", String, func() {
+				Meta("attributegetter:generate", "false")
+			})
+			Attribute("meta-true", String, func() {
+				Meta("attributegetter:generate", "true")
+			})
+			Attribute("meta-no-value", String, func() {
+				Meta("attributegetter:generate")
+			})
+		}
+		var child = Type("child", attributes)
+		var payload = Type("payload", func() {
+			attributes()
+			Attribute("child", child)
+		})
+		var result = ResultType("application/vnd.result", attributes)
+		API("api", apiDSL)
+		Service("service", func() {
+			Method("method", func() {
+				Payload(payload)
+				Result(result)
+			})
+		})
+	}
+}
