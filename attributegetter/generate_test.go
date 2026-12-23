@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"go/format"
 	"path/filepath"
+	"regexp"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -28,6 +29,53 @@ func TestService(t *testing.T) {
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {
 			assert.Equal(t, c.Code, generateCode(t, c.DSL))
+		})
+	}
+}
+
+func TestAPIMeta(t *testing.T) {
+	cases := []struct {
+		Name    string
+		DSL     func()
+		Getters []string
+	}{
+		{"unset", testdata.APIMetaUnsetDSL, []string{
+			"func (p *Payload) GetMetaUnset()",
+			"func (p *Payload) GetMetaTrue()",
+			"func (p *Payload) GetMetaNoValue()",
+			"func (p *Payload) GetChild()",
+			"func (p *Result) GetMetaUnset()",
+			"func (p *Result) GetMetaTrue()",
+			"func (p *Result) GetMetaNoValue()",
+			"func (p *Child) GetMetaUnset()",
+			"func (p *Child) GetMetaTrue()",
+			"func (p *Child) GetMetaNoValue()",
+		}},
+		{"false", testdata.APIMetaFalseDSL, []string{
+			"func (p *Payload) GetMetaTrue()",
+			"func (p *Payload) GetMetaNoValue()",
+			"func (p *Result) GetMetaTrue()",
+			"func (p *Result) GetMetaNoValue()",
+			"func (p *Child) GetMetaTrue()",
+			"func (p *Child) GetMetaNoValue()",
+		}},
+		{"true", testdata.APIMetaTrueDSL, []string{
+			"func (p *Payload) GetMetaUnset()",
+			"func (p *Payload) GetMetaTrue()",
+			"func (p *Payload) GetMetaNoValue()",
+			"func (p *Payload) GetChild()",
+			"func (p *Result) GetMetaUnset()",
+			"func (p *Result) GetMetaTrue()",
+			"func (p *Result) GetMetaNoValue()",
+			"func (p *Child) GetMetaUnset()",
+			"func (p *Child) GetMetaTrue()",
+			"func (p *Child) GetMetaNoValue()",
+		}},
+	}
+	method := regexp.MustCompile(`(?m)^func \(\w+ \*\w+\) \w+\(\)`)
+	for _, c := range cases {
+		t.Run(c.Name, func(t *testing.T) {
+			assert.Equal(t, c.Getters, method.FindAllString(generateCode(t, c.DSL), -1))
 		})
 	}
 }

@@ -58,7 +58,7 @@ func serviceAttributeGetter(f *codegen.File, root *expr.RootExpr) {
 		if method == nil {
 			continue
 		}
-		appendSections("service-payload-method", f, method.Payload, data.Payload)
+		appendSections("service-payload-method", f, method.Payload, data.Payload, root.API.Meta)
 	}
 	for _, section := range f.Section("service-result") {
 		data, ok := section.Data.(*service.MethodData)
@@ -69,23 +69,23 @@ func serviceAttributeGetter(f *codegen.File, root *expr.RootExpr) {
 		if method == nil {
 			continue
 		}
-		appendSections("service-result-method", f, method.Result, data.Result)
+		appendSections("service-result-method", f, method.Result, data.Result, root.API.Meta)
 	}
 	for _, section := range f.Section("service-user-type") {
 		data, ok := section.Data.(*service.UserTypeData)
 		if !ok {
 			continue
 		}
-		appendSections("service-user-type-method", f, data.Type.Attribute(), data.VarName)
+		appendSections("service-user-type-method", f, data.Type.Attribute(), data.VarName, root.API.Meta)
 	}
 }
 
-func appendSections(sectionName string, f *codegen.File, att *expr.AttributeExpr, baseType string) {
+func appendSections(sectionName string, f *codegen.File, att *expr.AttributeExpr, baseType string, apiMeta expr.MetaExpr) {
 	if !expr.IsObject(att.Type) {
 		return
 	}
 	if err := codegen.WalkMappedAttr(expr.NewMappedAttributeExpr(att), func(name, elem string, required bool, a *expr.AttributeExpr) error {
-		if !mustGenerate(a.Meta) {
+		if !mustGenerate(a.Meta, apiMeta) {
 			return nil
 		}
 		f.SectionTemplates = append(f.SectionTemplates, &codegen.SectionTemplate{
@@ -99,10 +99,10 @@ func appendSections(sectionName string, f *codegen.File, att *expr.AttributeExpr
 	}
 }
 
-func mustGenerate(meta expr.MetaExpr) bool {
-	if m, ok := meta["attributegetter:generate"]; ok {
-		if len(m) > 0 && m[0] == "false" {
-			return false
+func mustGenerate(metas ...expr.MetaExpr) bool {
+	for _, meta := range metas {
+		if m, ok := meta["attributegetter:generate"]; ok {
+			return len(m) == 0 || m[0] != "false"
 		}
 	}
 	return true
