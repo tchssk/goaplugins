@@ -663,3 +663,36 @@ func (p *Result) GetAttributeBoolean() *bool {
 	return p.AttributeBoolean
 }
 `
+
+var ServiceWithDefaultCode = `
+// Service is the service service interface.
+type Service interface {
+	// Method implements method.
+	Method(context.Context, *Payload) (err error)
+}
+
+// APIName is the name of the API as defined in the design.
+const APIName = "test api"
+
+// APIVersion is the version of the API as defined in the design.
+const APIVersion = "0.0.1"
+
+// ServiceName is the name of the service as defined in the design. This is the
+// same value that is set in the endpoint request contexts under the ServiceKey
+// key.
+const ServiceName = "service"
+
+// MethodNames lists the service method names as defined in the design. These
+// are the same values that are set in the endpoint request contexts under the
+// MethodKey key.
+var MethodNames = [1]string{"method"}
+
+// Payload is the payload type of the service service method method.
+type Payload struct {
+	AttributeDefault string
+}
+
+func (p *Payload) GetAttributeDefault() string {
+	return p.AttributeDefault
+}
+`

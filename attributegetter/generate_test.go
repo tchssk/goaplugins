@@ -25,6 +25,7 @@ func TestService(t *testing.T) {
 	}{
 		{"single service", testdata.SingleServiceDSL, testdata.SimpleCode},
 		{"service with collection", testdata.ServiceWithCollectionDSL, testdata.ServiceWithCollectionCode},
+		{"service with default", testdata.ServiceWithDefaultDSL, testdata.ServiceWithDefaultCode},
 	}
 	for _, c := range cases {
 		t.Run(c.Name, func(t *testing.T) {

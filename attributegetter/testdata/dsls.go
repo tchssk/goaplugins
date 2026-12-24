@@ -146,6 +146,19 @@ var ServiceWithCollectionDSL = func() {
 	})
 }
 
+var ServiceWithDefaultDSL = func() {
+	var payload = Type("payload", func() {
+		Attribute("attribute-default", String, func() {
+			Default("default")
+		})
+	})
+	Service("service", func() {
+		Method("method", func() {
+			Payload(payload)
+		})
+	})
+}
+
 var (
 	APIMetaUnsetDSL = apiMetaDSL(func() {})
 	APIMetaFalseDSL = apiMetaDSL(func() {
